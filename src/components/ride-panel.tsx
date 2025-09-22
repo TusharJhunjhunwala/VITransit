@@ -693,7 +693,7 @@ export function RidePanel(props: RidePanelProps) {
           case 'IN_PROGRESS':
             return <InProgressView destination={destination} eta={eta} activeTab={activeTab} />;
           case 'COMPLETED':
-            return <CompletedView onReset={onReset} activeTab={activeTab} />;
+            return <CompletedView onReset={onReset} activeTab={active-dtab} />;
           default:
              // This case should ideally not be reached if showStatusScreen is true,
              // but as a fallback, show the request view.
