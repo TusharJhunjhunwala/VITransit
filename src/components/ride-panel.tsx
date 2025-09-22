@@ -333,11 +333,21 @@ function AgentAcceptedView({ onComplete, request }: { onComplete: () => void, re
   );
 }
 
+const agentDetailsSchema = z.object({
+  agentName: z.string().min(2, 'Name is required.'),
+  agentPhone: z.string().regex(/^\d{10}$/, 'A valid 10-digit phone number is required.'),
+});
 
 function AgentView({ isAgentOnline, setIsAgentOnline, deliveryRequests, isFetchingDeliveries, onAcceptDelivery }: Pick<RidePanelProps, 'isAgentOnline' | 'setIsAgentOnline' | 'deliveryRequests' | 'isFetchingDeliveries' | 'onAcceptDelivery'>) {
   const [acceptedJob, setAcceptedJob] = useState<DeliveryRequest | null>(null);
   const [showDetails, setShowDetails] = useState<string | null>(null);
   const { toast } = useToast();
+  const [agentDetailsSet, setAgentDetailsSet] = useState(false);
+
+  const form = useForm<z.infer<typeof agentDetailsSchema>>({
+    resolver: zodResolver(agentDetailsSchema),
+    defaultValues: { agentName: '', agentPhone: '' },
+  });
 
   const handleAcceptJob = async (req: DeliveryRequest) => {
     try {
@@ -360,6 +370,14 @@ function AgentView({ isAgentOnline, setIsAgentOnline, deliveryRequests, isFetchi
         toast({ variant: 'destructive', title: 'Error', description: 'Could not complete the job.' });
     }
   }
+  
+  const handleSetAgentDetails = (values: z.infer<typeof agentDetailsSchema>) => {
+    // For now, we'll just log them and update state.
+    // In a real app, you might save this to a user profile.
+    console.log("Agent Details:", values);
+    setAgentDetailsSet(true);
+    toast({ title: 'Details saved!', description: 'You can now go online.' });
+  };
 
   if (acceptedJob) {
     return <AgentAcceptedView onComplete={handleCompleteJob} request={acceptedJob} />;
@@ -371,17 +389,51 @@ function AgentView({ isAgentOnline, setIsAgentOnline, deliveryRequests, isFetchi
        <Card>
         <CardHeader>
             <CardTitle className="text-lg">Agent Dashboard</CardTitle>
-            <CardDescription>Toggle this switch to start or stop receiving delivery requests.</CardDescription>
+             {!agentDetailsSet && <CardDescription>Please provide your details before going online.</CardDescription>}
         </CardHeader>
         <CardContent>
-            <div className="flex items-center space-x-2 rounded-lg border p-3">
-              <Switch id="online-status" checked={isAgentOnline} onCheckedChange={setIsAgentOnline} />
-              <Label htmlFor="online-status" className="flex-grow">{isAgentOnline ? 'You are Online' : 'You are Offline'}</Label>
-            </div>
+            {!agentDetailsSet ? (
+               <Form {...form}>
+                  <form onSubmit={form.handleSubmit(handleSetAgentDetails)} className="space-y-4">
+                    <FormField
+                      control={form.control}
+                      name="agentName"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Your Name</FormLabel>
+                          <FormControl>
+                            <Input placeholder="Enter your name" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="agentPhone"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Your Phone Number</FormLabel>
+                          <FormControl>
+                            <Input placeholder="10-digit number" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <Button type="submit" className="w-full">Save Details</Button>
+                  </form>
+                </Form>
+            ) : (
+              <div className="flex items-center space-x-2 rounded-lg border p-3">
+                <Switch id="online-status" checked={isAgentOnline} onCheckedChange={setIsAgentOnline} disabled={!agentDetailsSet} />
+                <Label htmlFor="online-status" className="flex-grow">{isAgentOnline ? 'You are Online' : 'You are Offline'}</Label>
+              </div>
+            )}
         </CardContent>
       </Card>
       
-      {isAgentOnline && (
+      {isAgentOnline && agentDetailsSet && (
         <div className="space-y-4">
           <div className="flex justify-between items-center">
             <h3 className="font-semibold">Open Delivery Requests</h3>
