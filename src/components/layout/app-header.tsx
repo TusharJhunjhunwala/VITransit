@@ -17,7 +17,6 @@ export function AppHeader() {
             </Link>
           </div>
           <div className="flex items-center gap-4">
-            <AgentRegistrationForm />
           </div>
         </div>
       </div>

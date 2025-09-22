@@ -336,6 +336,7 @@ function AgentAcceptedView({ onComplete, request }: { onComplete: () => void, re
 
 function AgentView({ isAgentOnline, setIsAgentOnline, deliveryRequests, isFetchingDeliveries, onAcceptDelivery }: Pick<RidePanelProps, 'isAgentOnline' | 'setIsAgentOnline' | 'deliveryRequests' | 'isFetchingDeliveries' | 'onAcceptDelivery'>) {
   const [acceptedJob, setAcceptedJob] = useState<DeliveryRequest | null>(null);
+  const [showDetails, setShowDetails] = useState<string | null>(null);
   const { toast } = useToast();
 
   const handleAcceptJob = async (req: DeliveryRequest) => {
@@ -367,14 +368,9 @@ function AgentView({ isAgentOnline, setIsAgentOnline, deliveryRequests, isFetchi
 
   return (
     <div className="space-y-6">
-      <div>
-        <h3 className="text-xl font-bold">Agent Dashboard</h3>
-        <p className="text-muted-foreground text-sm">Manage your availability and view delivery requests.</p>
-      </div>
-
-      <Card>
+       <Card>
         <CardHeader>
-            <CardTitle className="text-lg">Go Online</CardTitle>
+            <CardTitle className="text-lg">Agent Dashboard</CardTitle>
             <CardDescription>Toggle this switch to start or stop receiving delivery requests.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -405,14 +401,20 @@ function AgentView({ isAgentOnline, setIsAgentOnline, deliveryRequests, isFetchi
                     <CardDescription>From: {req.pickupPoint} | To: {req.deliverTo}</CardDescription>
                   </CardHeader>
                   <CardContent className="space-y-2 text-sm">
-                     <div className="flex items-center justify-between">
-                       <p className="text-muted-foreground flex items-center gap-2"><User /> Name</p>
-                       <span className="font-medium">{req.name}</span>
-                     </div>
-                     <div className="flex items-center justify-between">
-                       <p className="text-muted-foreground flex items-center gap-2"><Phone /> Phone</p>
-                       <span className="font-medium">{req.phone}</span>
-                     </div>
+                    {showDetails === req.id ? (
+                      <>
+                        <div className="flex items-center justify-between">
+                          <p className="text-muted-foreground flex items-center gap-2"><User /> Name</p>
+                          <span className="font-medium">{req.name}</span>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <p className="text-muted-foreground flex items-center gap-2"><Phone /> Phone</p>
+                          <span className="font-medium">{req.phone}</span>
+                        </div>
+                      </>
+                    ) : (
+                      <Button variant="secondary" className="w-full" onClick={() => setShowDetails(req.id)}>Show Details</Button>
+                    )}
                      <div className="flex items-center justify-between mt-3">
                        <p>Fee: <span className="font-bold">Rs{req.offerFee}</span></p>
                        <Button onClick={() => handleAcceptJob(req)}>Accept</Button>
@@ -593,7 +595,7 @@ function CompletedView({ onReset, activeTab }: Pick<RidePanelProps, 'onReset' | 
         <>
             <CardHeader className="items-center text-center">
                 <CheckCircle className="w-12 h-12 text-green-500" />
-                <CardTitle className="font-headline mt-4">{titleText}</CardTitle>LECACY
+                <CardTitle className="font-headline mt-4">{titleText}</CardTitle>
                 <CardDescription>{descriptionText}</CardDescription>
             </CardHeader>
             <CardFooter className="flex-col gap-2">
