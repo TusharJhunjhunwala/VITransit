@@ -26,12 +26,15 @@ const VehicleMarker = ({ vehicle, currentPos }: { vehicle: typeof vehicles[0], c
   const isShuttle = vehicle.type === 'Shuttle';
   const isMhShuttle = vehicle.id === 'MH-S';
   const isLhShuttle = vehicle.id === 'LH-S';
+  const isAuto = vehicle.type === 'Auto';
   
   let fill_color = 'hsl(var(--accent-foreground))';
   if (isMhShuttle) {
-    fill_color = 'hsl(var(--primary))'; // Blue
+    fill_color = 'hsl(221 83% 53%)'; // Blue
   } else if (isLhShuttle) {
-    fill_color = 'hsl(250 80% 60%)'; // Pinkish-purple, distinct from others
+    fill_color = 'hsl(340 82% 76%)'; // Pink
+  } else if (isAuto) {
+    fill_color = 'hsl(142 71% 45%)'; // Green
   }
 
 
