@@ -265,7 +265,7 @@ function DeliveryRequestForm({ onRequestDelivery, isSubmitting }: Pick<RidePanel
                     name="offerFee"
                     render={({ field }) => (
                         <FormItem>
-                            <FormLabel>Offer fee (₹)</FormLabel>
+                            <FormLabel>Offer fee (Rs)</FormLabel>
                             <FormControl>
                                 <Input type="text" placeholder="20" {...field} />
                             </FormControl>
@@ -322,7 +322,7 @@ function AgentAcceptedView({ onComplete, request }: { onComplete: () => void, re
           </div>
            <div className="flex items-center justify-between">
             <span className="text-muted-foreground">Fee</span>
-            <span className="font-bold">₹{request.offerFee}</span>
+            <span className="font-bold">Rs{request.offerFee}</span>
           </div>
         </CardContent>
       </Card>
@@ -413,7 +413,7 @@ function AgentView({ isAgentOnline, setIsAgentOnline, deliveryRequests, isFetchi
                        <span className="font-medium">{req.phone}</span>
                      </div>
                      <div className="flex items-center justify-between mt-3">
-                       <p>Fee: <span className="font-bold">₹{req.offerFee}</span></p>
+                       <p>Fee: <span className="font-bold">Rs{req.offerFee}</span></p>
                        <Button onClick={() => handleAcceptJob(req)}>Accept</Button>
                      </div>
                   </CardContent>
