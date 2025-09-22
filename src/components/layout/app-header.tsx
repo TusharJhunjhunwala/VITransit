@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { Button } from "../ui/button";
 import { AgentRegistrationForm } from "./agent-registration-form";
-import { AuthForm } from "./auth-form";
 import { LogoIcon } from "../icons/logo-icon";
 
 export function AppHeader() {
@@ -19,7 +18,6 @@ export function AppHeader() {
           </div>
           <div className="flex items-center gap-4">
             <AgentRegistrationForm />
-            <AuthForm />
           </div>
         </div>
       </div>
