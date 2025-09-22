@@ -289,13 +289,6 @@ function DeliveryRequestForm({ onRequestDelivery, isSubmitting }: Pick<RidePanel
 }
 
 function AgentAcceptedView({ onComplete, request }: { onComplete: () => void, request: DeliveryRequest }) {
-  // In a real app, requester details would be fetched based on a userId stored in the request
-  const requester = {
-    name: 'Aarav Sharma',
-    phone: '9876543210',
-    block: request.deliverTo,
-  };
-
   return (
     <div className="space-y-6">
       <div>
@@ -309,6 +302,14 @@ function AgentAcceptedView({ onComplete, request }: { onComplete: () => void, re
         </CardHeader>
         <CardContent className="space-y-3">
           <div className="flex items-center justify-between">
+            <span className="text-muted-foreground flex items-center gap-2"><User /> Name</span>
+            <span className="font-medium">{request.name}</span>
+          </div>
+          <div className="flex items-center justify-between">
+            <span className="text-muted-foreground flex items-center gap-2"><Phone /> Phone</span>
+            <span className="font-medium">{request.phone}</span>
+          </div>
+          <div className="flex items-center justify-between pt-2 mt-2 border-t">
             <span className="text-muted-foreground">Item</span>
             <span className="font-medium">{request.item}</span>
           </div>
@@ -592,7 +593,7 @@ function CompletedView({ onReset, activeTab }: Pick<RidePanelProps, 'onReset' | 
         <>
             <CardHeader className="items-center text-center">
                 <CheckCircle className="w-12 h-12 text-green-500" />
-                <CardTitle className="font-headline mt-4">{titleText}</CardTitle>
+                <CardTitle className="font-headline mt-4">{titleText}</CardTitle>LECACY
                 <CardDescription>{descriptionText}</CardDescription>
             </CardHeader>
             <CardFooter className="flex-col gap-2">
