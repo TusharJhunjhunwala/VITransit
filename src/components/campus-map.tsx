@@ -24,9 +24,20 @@ const SVG_HEIGHT = 300;
 
 const VehicleMarker = ({ vehicle, currentPos }: { vehicle: typeof vehicles[0], currentPos: { x: number, y: number }}) => {
   const isShuttle = vehicle.type === 'Shuttle';
+  const isMhShuttle = vehicle.id === 'MH-S';
+  const isLhShuttle = vehicle.id === 'LH-S';
+  
+  let fill_color = 'hsl(var(--accent-foreground))';
+  if (isMhShuttle) {
+    fill_color = 'hsl(var(--primary))'; // Blue
+  } else if (isLhShuttle) {
+    fill_color = 'hsl(250 80% 60%)'; // Pinkish-purple, distinct from others
+  }
+
+
   return (
     <g transform={`translate(${currentPos.x}, ${currentPos.y})`}>
-      <circle r="10" fill={isShuttle ? 'hsl(var(--primary))' : 'hsl(var(--accent-foreground))'} opacity="0.8" />
+      <circle r="10" fill={fill_color} opacity="0.8" />
       {isShuttle ? (
         <Bus className="w-4 h-4 text-primary-foreground" x="-8" y="-8" />
       ) : (
