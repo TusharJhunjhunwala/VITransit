@@ -336,6 +336,7 @@ function AgentAcceptedView({ onComplete, request }: { onComplete: () => void, re
 const agentDetailsSchema = z.object({
   agentName: z.string().min(2, 'Name is required.'),
   agentPhone: z.string().regex(/^\d{10}$/, 'A valid 10-digit phone number is required.'),
+  agentRegNo: z.string().min(6, 'Please enter a valid registration number.'),
 });
 
 function AgentView({ isAgentOnline, setIsAgentOnline, deliveryRequests, isFetchingDeliveries, onAcceptDelivery }: Pick<RidePanelProps, 'isAgentOnline' | 'setIsAgentOnline' | 'deliveryRequests' | 'isFetchingDeliveries' | 'onAcceptDelivery'>) {
@@ -346,7 +347,7 @@ function AgentView({ isAgentOnline, setIsAgentOnline, deliveryRequests, isFetchi
 
   const form = useForm<z.infer<typeof agentDetailsSchema>>({
     resolver: zodResolver(agentDetailsSchema),
-    defaultValues: { agentName: '', agentPhone: '' },
+    defaultValues: { agentName: '', agentPhone: '', agentRegNo: '' },
   });
 
   const handleAcceptJob = async (req: DeliveryRequest) => {
@@ -416,6 +417,19 @@ function AgentView({ isAgentOnline, setIsAgentOnline, deliveryRequests, isFetchi
                           <FormLabel>Your Phone Number</FormLabel>
                           <FormControl>
                             <Input placeholder="10-digit number" {...field} />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="agentRegNo"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Registration Number</FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g., 22BCE0001" {...field} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -693,3 +707,4 @@ export function RidePanel(props: RidePanelProps) {
 
   return <Card className="w-full max-w-md mx-auto shadow-2xl">{renderContent()}</Card>;
 }
+
