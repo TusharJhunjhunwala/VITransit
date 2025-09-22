@@ -15,7 +15,7 @@ const locations = [
 
 const vehicles = [
   { id: 'MH-S', name: "Men's Hostel Shuttle", type: 'Shuttle' as const, path: ['Main Gate', "Men's Hostel", 'M Block', 'Library', 'Technology Tower', 'Main Gate'] },
-  { id: 'LH-S', name: "Ladies Hostel Shuttle", type: 'Shuttle' as const, path: ['Main Gate', "Ladies Hostel", 'Technology Tower', 'Library', 'M Block', 'Main Gate'] },
+  { id: 'LH-S', name: "Ladies Hostel Shuttle", type: 'Shuttle' as const, path: ['Main Gate', "Ladies Hostel", 'Technology Tower', 'Library', 'Main Gate'] },
   { id: 'A2', name: 'Auto 2', type: 'Auto' as const, path: ["Men's Hostel", 'M Block', 'Food Court', 'Library', 'Technology Tower', 'Main Gate'] },
 ];
 
