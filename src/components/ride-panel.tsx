@@ -707,4 +707,3 @@ export function RidePanel(props: RidePanelProps) {
 
   return <Card className="w-full max-w-md mx-auto shadow-2xl">{renderContent()}</Card>;
 }
-
