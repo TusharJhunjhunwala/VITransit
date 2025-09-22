@@ -16,7 +16,10 @@ export function AppHeader() {
               </span>
             </Link>
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2">
+            <div className="w-2 h-1 bg-muted rounded-full"></div>
+            <div className="w-4 h-1 bg-accent rounded-full"></div>
+            <div className="w-8 h-1 bg-primary rounded-full"></div>
           </div>
         </div>
       </div>
