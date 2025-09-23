@@ -34,11 +34,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { CampusMap } from './campus-map';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, Dispatch, SetStateAction } from 'react';
 import type { DeliveryRequest } from '@/ai/flows/get-delivery-requests';
 import { Switch } from './ui/switch';
 import { Label } from './ui/label';
 import { useToast } from '@/hooks/use-toast';
+import { collection, query, where, onSnapshot, doc, updateDoc } from 'firebase/firestore';
+import { db } from '@/lib/firebase';
 
 
 type RidePanelProps = {
@@ -59,7 +61,11 @@ type RidePanelProps = {
   isAgentOnline: boolean;
   setIsAgentOnline: (isOnline: boolean) => void;
   deliveryRequests: DeliveryRequest[];
+  setDeliveryRequests: Dispatch<SetStateAction<DeliveryRequest[]>>;
   isFetchingDeliveries: boolean;
+  setIsFetchingDeliveries: Dispatch<SetStateAction<boolean>>;
+  deliveryTab: string;
+  setDeliveryTab: (tab: string) => void;
 };
 
 const rideRequestSchema = z.object({
@@ -79,7 +85,7 @@ const transitSchema = z.object({
   stop: z.string(),
 })
 
-const vehicleData = [
+const initialVehicleData = [
   { vehicle: 'S1', type: 'M-Shuttle', eta: '7 min', icon: <Bus /> },
   { vehicle: 'A1', type: 'Auto', eta: '3 min', icon: <Car /> },
   { vehicle: 'A2', type: 'Auto', eta: '1 min', icon: <Car /> },
@@ -87,12 +93,22 @@ const vehicleData = [
   { vehicle: 'A3', type: 'Auto', eta: '5 min', icon: <Car /> },
 ]
 
-
 function TransitView() {
   const form = useForm<z.infer<typeof transitSchema>>({
     resolver: zodResolver(transitSchema),
     defaultValues: { stop: "tt" },
   });
+
+  const [vehicleData, setVehicleData] = useState(initialVehicleData);
+  const selectedStop = form.watch('stop');
+
+  useEffect(() => {
+    // Regenerate ETAs when the stop changes
+    setVehicleData(prevData => prevData.map(v => ({
+      ...v,
+      eta: `${Math.floor(Math.random() * 14) + 1} min`
+    })));
+  }, [selectedStop]);
   
   return (
     <FormProvider {...form}>
@@ -339,7 +355,7 @@ const agentDetailsSchema = z.object({
   agentRegNo: z.string().min(6, 'Please enter a valid registration number.'),
 });
 
-function AgentView({ isAgentOnline, setIsAgentOnline, deliveryRequests, isFetchingDeliveries, onAcceptDelivery }: Pick<RidePanelProps, 'isAgentOnline' | 'setIsAgentOnline' | 'deliveryRequests' | 'isFetchingDeliveries' | 'onAcceptDelivery'>) {
+function AgentView({ isAgentOnline, setIsAgentOnline, deliveryRequests, setDeliveryRequests, isFetchingDeliveries, setIsFetchingDeliveries, onAcceptDelivery }: Pick<RidePanelProps, 'isAgentOnline' | 'setIsAgentOnline' | 'deliveryRequests' | 'setDeliveryRequests' | 'isFetchingDeliveries' | 'setIsFetchingDeliveries' | 'onAcceptDelivery'>) {
   const [acceptedJob, setAcceptedJob] = useState<DeliveryRequest | null>(null);
   const [showDetails, setShowDetails] = useState<string | null>(null);
   const { toast } = useToast();
@@ -350,9 +366,47 @@ function AgentView({ isAgentOnline, setIsAgentOnline, deliveryRequests, isFetchi
     defaultValues: { agentName: '', agentPhone: '', agentRegNo: '' },
   });
 
+  useEffect(() => {
+    if (!isAgentOnline) {
+      setDeliveryRequests([]);
+      return;
+    }
+
+    setIsFetchingDeliveries(true);
+    const q = query(collection(db, 'deliveryRequests'), where('status', '==', 'SEARCHING'));
+
+    const unsubscribe = onSnapshot(q, (querySnapshot) => {
+      const requests: DeliveryRequest[] = [];
+      querySnapshot.forEach((doc) => {
+        const data = doc.data();
+        requests.push({
+          id: doc.id,
+          name: data.name,
+          phone: data.phone,
+          pickupPoint: data.pickupPoint,
+          item: data.item,
+          deliverTo: data.deliverTo,
+          offerFee: data.offerFee,
+          paymentMethod: data.paymentMethod,
+          status: data.status,
+          createdAt: data.createdAt,
+        });
+      });
+      setDeliveryRequests(requests);
+      setIsFetchingDeliveries(false);
+    }, (error) => {
+      console.error("Error fetching delivery requests:", error);
+      toast({ variant: 'destructive', title: 'Error', description: 'Could not fetch delivery jobs.' });
+      setIsFetchingDeliveries(false);
+    });
+
+    return () => unsubscribe();
+  }, [isAgentOnline, setDeliveryRequests, setIsFetchingDeliveries, toast]);
+
+
   const handleAcceptJob = async (req: DeliveryRequest) => {
     try {
-      onAcceptDelivery(req.id);
+      await onAcceptDelivery(req.id);
       setAcceptedJob(req);
     } catch (error) {
         console.error("Error accepting job: ", error);
@@ -363,8 +417,9 @@ function AgentView({ isAgentOnline, setIsAgentOnline, deliveryRequests, isFetchi
   const handleCompleteJob = async () => {
     if (!acceptedJob) return;
     try {
-      // In a real DB-backed app, you would update the status to COMPLETED here.
-      setAcceptedJob(null); // Return to the list of open requests
+      const jobRef = doc(db, 'deliveryRequests', acceptedJob.id);
+      await updateDoc(jobRef, { status: 'COMPLETED' });
+      setAcceptedJob(null);
       toast({ title: 'Success', description: 'Delivery marked as complete.' });
     } catch (error) {
         console.error("Error completing job: ", error);
@@ -504,13 +559,12 @@ function AgentView({ isAgentOnline, setIsAgentOnline, deliveryRequests, isFetchi
 
 
 function DeliveryView(props: RidePanelProps) {
-  const [deliveryTab, setDeliveryTab] = useState('request');
 
   // Show status button only when a delivery search is active in the background
   const showViewStatusButton = props.serviceState === 'SEARCHING' && props.activeTab === 'delivery' && !props.showStatusScreen;
 
   return (
-    <Tabs value={deliveryTab} onValueChange={setDeliveryTab} className="w-full">
+    <Tabs value={props.deliveryTab} onValueChange={props.setDeliveryTab} className="w-full">
       <TabsList className="grid w-full grid-cols-2">
         <TabsTrigger value="request">
           <PackageSearch className="mr-2" />
